@@ -228,9 +228,6 @@ QTabBar::tab:selected {
 """
 
 
-# ---------------------------------------------------------------------------
-# Matplotlib chart widget
-# ---------------------------------------------------------------------------
 class StatsChartWidget(QWidget):
     """Виджет с двумя графиками: bar chart сходства + кольцо уникальности."""
 
@@ -248,7 +245,6 @@ class StatsChartWidget(QWidget):
         """Отрисовывает графики по данным UniquenessResult."""
         self.figure.clear()
 
-        # ---------- Левый: горизонтальный bar chart ----------
         ax_bar = self.figure.add_subplot(121)
         ax_bar.set_facecolor(C_BASE)
 
@@ -268,7 +264,6 @@ class StatsChartWidget(QWidget):
         ax_bar.set_xlim(0, 100)
         ax_bar.invert_yaxis()
 
-        # Значения на барах
         for bar, val in zip(bars, values):
             ax_bar.text(bar.get_width() + 1.5, bar.get_y() + bar.get_height() / 2,
                         f"{val:.1f}%", va="center", fontsize=8, color=C_TEXT)
@@ -278,14 +273,12 @@ class StatsChartWidget(QWidget):
         for spine in ax_bar.spines.values():
             spine.set_color(C_SURFACE1)
 
-        # ---------- Правый: кольцевая диаграмма уникальности ----------
         ax_ring = self.figure.add_subplot(122)
         ax_ring.set_facecolor(C_BASE)
 
         uniqueness = result.overall_uniqueness
         remainder = 100 - uniqueness
 
-        # Цвет кольца зависит от уникальности
         if uniqueness >= 70:
             ring_color = C_GREEN
         elif uniqueness >= 40:
@@ -301,7 +294,6 @@ class StatsChartWidget(QWidget):
             wedgeprops=dict(width=0.3, edgecolor=C_BASE, linewidth=2),
         )
 
-        # Текст в центре
         ax_ring.text(0, 0.05, f"{uniqueness:.1f}%",
                      ha="center", va="center",
                      fontsize=28, fontweight="bold", color=ring_color)
@@ -314,17 +306,13 @@ class StatsChartWidget(QWidget):
         self.figure.tight_layout(pad=2.0)
         self.canvas.draw()
 
-
-# ---------------------------------------------------------------------------
-# Worker-поток (использует ReAct-агента)
-# ---------------------------------------------------------------------------
 class ResearchWorker(QThread):
     """Фоновый поток: запускает ReAct-агента и транслирует события в GUI."""
 
     progress = pyqtSignal(int, str)
-    article_found = pyqtSignal(object, object)        # ArticleInfo, ArticleSummary
-    stats_ready = pyqtSignal(object)                   # UniquenessResult
-    finished_ok = pyqtSignal(str, object)              # report_path, analysis
+    article_found = pyqtSignal(object, object)        
+    stats_ready = pyqtSignal(object)                   
+    finished_ok = pyqtSignal(str, object)             
     error = pyqtSignal(str)
 
     def __init__(self, user_query: str):
@@ -348,7 +336,7 @@ class ResearchWorker(QThread):
                 max_articles=6,
                 output_dir="output",
                 callback=self._on_agent_event,
-                verbose=False,   # В GUI не нужен консольный вывод
+                verbose=False,  
             )
 
             result = agent.research(self.user_query)
@@ -364,9 +352,6 @@ class ResearchWorker(QThread):
             self.error.emit(str(e))
 
 
-# ---------------------------------------------------------------------------
-# Виджет карточки статьи
-# ---------------------------------------------------------------------------
 class ArticleCard(QFrame):
     """Карточка одной статьи."""
 
@@ -379,13 +364,11 @@ class ArticleCard(QFrame):
         layout = QVBoxLayout(self)
         layout.setSpacing(4)
 
-        # Заголовок
         title = QLabel(f"{idx}. {article.title}")
         title.setObjectName("articleTitle")
         title.setWordWrap(True)
         layout.addWidget(title)
 
-        # Мета
         authors = ", ".join(article.authors[:4])
         if len(article.authors) > 4:
             authors += f" и ещё {len(article.authors) - 4}"
@@ -394,7 +377,6 @@ class ArticleCard(QFrame):
         meta.setWordWrap(True)
         layout.addWidget(meta)
 
-        # Кнопка PDF
         btn_row = QHBoxLayout()
         pdf_btn = QPushButton(f"PDF  ({article.arxiv_id})")
         pdf_btn.setObjectName("pdfBtn")
@@ -404,7 +386,6 @@ class ArticleCard(QFrame):
         btn_row.addStretch()
         layout.addLayout(btn_row)
 
-        # Секции
         self._section(layout, "Резюме (AI)", summary.summary)
         findings_text = "\n".join(f"  \u2022 {f}" for f in summary.key_findings)
         self._section(layout, "Ключевые выводы", findings_text)
@@ -423,9 +404,6 @@ class ArticleCard(QFrame):
         layout.addWidget(b)
 
 
-# ---------------------------------------------------------------------------
-# Главное окно
-# ---------------------------------------------------------------------------
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -443,7 +421,6 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(20, 12, 20, 12)
         root.setSpacing(6)
 
-        # --- Заголовок ---
         header = QHBoxLayout()
         header.setSpacing(8)
         title = QLabel("Article Research Assistant")
@@ -455,7 +432,6 @@ class MainWindow(QMainWindow):
         header.addStretch()
         root.addLayout(header)
 
-        # --- Поле ввода + кнопка ---
         input_row = QHBoxLayout()
         self.query_input = QLineEdit()
         self.query_input.setPlaceholderText("Введите тему статьи, которую хотите написать...")
@@ -469,7 +445,6 @@ class MainWindow(QMainWindow):
         input_row.addWidget(self.search_btn)
         root.addLayout(input_row)
 
-        # --- Прогресс ---
         self.progress_bar = QProgressBar()
         self.progress_bar.setValue(0)
         self.progress_bar.setTextVisible(False)
@@ -479,15 +454,12 @@ class MainWindow(QMainWindow):
         self.status_label.setObjectName("statusLabel")
         root.addWidget(self.status_label)
 
-        # --- Табы: Статистика | Статьи ---
         self.tabs = QTabWidget()
         self.tabs.setVisible(False)
 
-        # Вкладка «Статистика»
         self.stats_widget = StatsChartWidget()
         self.tabs.addTab(self.stats_widget, "Статистика уникальности")
 
-        # Вкладка «Статьи»
         self.articles_scroll = QScrollArea()
         self.articles_scroll.setWidgetResizable(True)
         self.articles_container = QWidget()
@@ -499,7 +471,6 @@ class MainWindow(QMainWindow):
 
         root.addWidget(self.tabs, stretch=1)
 
-        # --- Панель файлов (только отчёт .txt) ---
         self.files_group = QGroupBox("Файл отчёта")
         files_lay = QHBoxLayout(self.files_group)
 
@@ -515,7 +486,6 @@ class MainWindow(QMainWindow):
 
         self._report_path = ""
 
-    # ---- Слоты ------------------------------------------------------------
     def _on_search(self):
         query = self.query_input.text().strip()
         if not query:
@@ -583,7 +553,6 @@ class MainWindow(QMainWindow):
             if w:
                 w.deleteLater()
 
-    # ---- Открытие файлов --------------------------------------------------
     def _open_report(self):
         self._open_file(self._report_path)
 
@@ -599,10 +568,6 @@ class MainWindow(QMainWindow):
         else:
             subprocess.Popen(["xdg-open", abs_path])
 
-
-# ---------------------------------------------------------------------------
-# Запуск
-# ---------------------------------------------------------------------------
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")

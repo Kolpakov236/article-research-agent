@@ -17,7 +17,7 @@ class ArticleInfo:
     arxiv_id: str
     pdf_url: str
     categories: List[str] = field(default_factory=list)
-    content: str = ""  # Полный текст статьи (если загружен)
+    content: str = ""  
     
 
 class ArxivSearcher:

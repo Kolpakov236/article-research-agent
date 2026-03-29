@@ -1,10 +1,8 @@
 """Модуль интеграции с Mistral AI через LangChain."""
-
 import os
 from dotenv import load_dotenv
 from langchain_mistralai import ChatMistralAI
 
-# Загружаем переменные окружения
 load_dotenv()
 
 
@@ -15,15 +13,12 @@ def get_llm(
 ) -> ChatMistralAI:
     """
     Создаёт и возвращает экземпляр Mistral AI LLM.
-    
     Args:
         model: Название модели Mistral (mistral-large-latest, mistral-medium, mistral-small)
         temperature: Температура генерации (0.0 - 1.0)
         max_tokens: Максимальное количество токенов в ответе
-        
     Returns:
         ChatMistralAI: Настроенный экземпляр LLM
-        
     Raises:
         ValueError: Если MISTRAL_API_KEY не установлен
     """

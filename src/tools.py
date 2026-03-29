@@ -34,7 +34,6 @@ class ResearchToolkit:
         self.max_articles = max_articles
         self.callback = callback
 
-        # Общее состояние между инструментами
         self.analysis: Optional[QueryAnalysisResult] = None
         self.articles: list[ArticleInfo] = []
         self.summaries: list[tuple[ArticleInfo, ArticleSummary]] = []
@@ -42,16 +41,12 @@ class ResearchToolkit:
         self.report_path: Optional[str] = None
         self._seen_ids: set[str] = set()
 
-        # Компоненты (создаются лениво, чтобы не грузить LLM при импорте)
         self._query_analyzer: Optional[QueryAnalyzer] = None
         self._arxiv_searcher: Optional[ArxivSearcher] = None
         self._summarizer: Optional[ArticleSummarizer] = None
         self._uniqueness_analyzer: Optional[UniquenessAnalyzer] = None
         self._report_generator: Optional[ReportGenerator] = None
 
-    # ------------------------------------------------------------------
-    # Ленивая инициализация компонентов
-    # ------------------------------------------------------------------
     @property
     def query_analyzer(self) -> QueryAnalyzer:
         if self._query_analyzer is None:
@@ -81,22 +76,15 @@ class ResearchToolkit:
         if self._report_generator is None:
             self._report_generator = ReportGenerator(output_dir=self.output_dir)
         return self._report_generator
-
-    # ------------------------------------------------------------------
-    # Callback-хелпер
-    # ------------------------------------------------------------------
     def _emit(self, event_type: str, data: dict):
         """Отправляет событие через callback (если задан)."""
         if self.callback:
             self.callback(event_type, data)
 
-    # ------------------------------------------------------------------
-    # Создание списка tools для агента
-    # ------------------------------------------------------------------
     def get_tools(self) -> list:
         """Возвращает список LangChain-tools, привязанных к этому toolkit."""
 
-        toolkit = self  # замыкание
+        toolkit = self  
 
         @tool
         def analyze_query(query: str) -> str:
@@ -131,7 +119,6 @@ class ResearchToolkit:
                     toolkit.articles.append(article)
                     new_articles.append(article)
 
-            # Ограничиваем общее количество
             if len(toolkit.articles) > toolkit.max_articles:
                 toolkit.articles = toolkit.articles[: toolkit.max_articles]
 

@@ -12,13 +12,13 @@ from .arxiv_search import ArticleInfo
 class ArticleSimilarity:
     """Сходство одной статьи с запросом."""
     title: str
-    similarity_pct: float  # 0–100
+    similarity_pct: float  
 
 
 @dataclass
 class UniquenessResult:
     """Результат анализа уникальности."""
-    overall_uniqueness: float  # 0–100 (100 = полностью уникально)
+    overall_uniqueness: float  
     per_article: List[ArticleSimilarity] = field(default_factory=list)
 
 
@@ -50,27 +50,22 @@ class UniquenessAnalyzer:
         if not articles:
             return UniquenessResult(overall_uniqueness=100.0)
 
-        # -- Формируем «документ запроса» --
         query_doc = " ".join([
             user_query,
             topic_summary,
             " ".join(keywords),
         ])
 
-        # -- Формируем корпус: [query_doc, abstract_1, abstract_2, ...] --
         corpus = [query_doc] + [a.abstract for a in articles]
 
-        # -- TF-IDF + cosine similarity --
         vectorizer = TfidfVectorizer(
             stop_words="english",
             max_features=5000,
         )
         tfidf_matrix = vectorizer.fit_transform(corpus)
 
-        # Сходство запроса (строка 0) ко всем статьям (строки 1..N)
         similarities = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:])[0]
 
-        # -- Формируем результат --
         per_article: List[ArticleSimilarity] = []
         for article, sim in zip(articles, similarities):
             pct = round(float(sim) * 100, 1)
@@ -79,7 +74,6 @@ class UniquenessAnalyzer:
                 similarity_pct=pct,
             ))
 
-        # Сортируем по убыванию сходства
         per_article.sort(key=lambda x: x.similarity_pct, reverse=True)
 
         max_similarity = max(s.similarity_pct for s in per_article)

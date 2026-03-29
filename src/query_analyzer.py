@@ -69,8 +69,6 @@ JSON:"""
             QueryAnalysisResult: Результат анализа с ключевыми словами и поисковыми запросами
         """
         result = self.chain.invoke({"user_query": user_query})
-        
-        # Если результат уже dict, преобразуем в Pydantic модель
         if isinstance(result, dict):
             return QueryAnalysisResult(**result)
         return result

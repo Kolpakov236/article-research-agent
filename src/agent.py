@@ -85,7 +85,6 @@ class ResearchAgent:
         """
         self.verbose = verbose
 
-        # Toolkit хранит состояние и предоставляет инструменты
         self.toolkit = ResearchToolkit(
             output_dir=output_dir,
             max_articles=max_articles,
@@ -93,10 +92,8 @@ class ResearchAgent:
         )
         tools = self.toolkit.get_tools()
 
-        # LLM с поддержкой tool-calling
         llm = get_llm_for_agent()
 
-        # Создаём ReAct-агента через langgraph
         self.agent = create_react_agent(
             model=llm,
             tools=tools,
@@ -115,7 +112,6 @@ class ResearchAgent:
         Returns:
             ResearchResult с найденными статьями, резюме, уникальностью и путём к отчёту.
         """
-        # Сбрасываем состояние toolkit перед новым запуском
         self.toolkit.analysis = None
         self.toolkit.articles = []
         self.toolkit.summaries = []
@@ -123,12 +119,10 @@ class ResearchAgent:
         self.toolkit.report_path = None
         self.toolkit._seen_ids = set()
 
-        # Запускаем агента
         result = self.agent.invoke(
             {"messages": [{"role": "user", "content": user_query}]}
         )
 
-        # Извлекаем финальный ответ агента
         messages = result.get("messages", [])
         agent_output = ""
         if messages:

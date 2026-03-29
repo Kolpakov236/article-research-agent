@@ -9,7 +9,6 @@ Article Research Assistant
 import sys
 import os
 
-# Добавляем корневую директорию в путь
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from src.agent import ResearchAgent
@@ -25,14 +24,12 @@ def main():
 ╚══════════════════════════════════════════════════════════════╝
     """)
 
-    # Создаём агента
     agent = ResearchAgent(
         max_articles=6,
         output_dir="output",
-        verbose=True,  # Показываем цепочку рассуждений агента
+        verbose=True, 
     )
 
-    # Интерактивный режим
     while True:
         print("\nВведите тему статьи, которую хотите написать")
         print("(или 'exit' для выхода, 'help' для справки):\n")
@@ -50,7 +47,6 @@ def main():
             print_help()
             continue
 
-        # Запуск ReAct-агента
         try:
             result = agent.research(user_query=user_input)
 

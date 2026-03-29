@@ -47,7 +47,6 @@ class ReportGenerator:
         """
         lines = []
         
-        # Заголовок отчёта
         lines.append(self.SEPARATOR)
         lines.append("RESEARCH SUMMARY / ОБЗОР ИССЛЕДОВАНИЙ")
         lines.append(self.SEPARATOR)
@@ -58,19 +57,16 @@ class ReportGenerator:
         lines.append(f"Найдено статей: {len(articles_with_summaries)}")
         lines.append("")
         
-        # Использованные поисковые запросы
         lines.append("Поисковые запросы:")
         for i, query in enumerate(analysis.search_queries, 1):
             lines.append(f"  {i}. {query}")
         lines.append("")
         
-        # Ключевые слова
         lines.append(f"Ключевые слова: {', '.join(analysis.keywords)}")
         lines.append("")
         lines.append(self.SEPARATOR)
         lines.append("")
         
-        # Статьи
         for i, (article, summary) in enumerate(articles_with_summaries, 1):
             lines.append(f"--- СТАТЬЯ {i} ---")
             lines.append("")
@@ -104,7 +100,6 @@ class ReportGenerator:
             lines.append(f"  {summary.relevance}")
             lines.append("")
             
-            # Полный текст (опционально)
             if include_full_text and article.content:
                 lines.append("ПОЛНЫЙ ТЕКСТ:")
                 lines.append(article.content)
@@ -113,7 +108,6 @@ class ReportGenerator:
             lines.append(self.ARTICLE_SEPARATOR)
             lines.append("")
         
-        # Завершение
         lines.append(self.SEPARATOR)
         lines.append("КОНЕЦ ОТЧЁТА")
         lines.append(self.SEPARATOR)
@@ -141,12 +135,10 @@ class ReportGenerator:
         Returns:
             str: Путь к сохранённому файлу
         """
-        # Генерируем имя файла если не указано
         if filename is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filename = f"research_report_{timestamp}.txt"
         
-        # Генерируем отчёт
         report_content = self.generate_report(
             user_query=user_query,
             analysis=analysis,
@@ -154,7 +146,6 @@ class ReportGenerator:
             include_full_text=include_full_text,
         )
         
-        # Сохраняем файл
         filepath = self.output_dir / filename
         with open(filepath, "w", encoding="utf-8") as f:
             f.write(report_content)
@@ -181,7 +172,6 @@ class ReportGenerator:
         
         entries = []
         for article in articles:
-            # Генерируем ключ для BibTeX
             first_author = article.authors[0].split()[-1] if article.authors else "Unknown"
             year = article.published.split("-")[0]
             key = f"{first_author}{year}_{article.arxiv_id.replace('.', '_')}"
